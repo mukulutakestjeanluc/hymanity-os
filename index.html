@@ -302,8 +302,8 @@ window.HOS_CONFIG = {
   contactEmail: 'contact.humanityos@gmail.com',          // ex. contact@votre-domaine.com (affiché pour devis et support)
   // Liens de paiement Stripe (Dashboard > Payment Links). Laissez vide tant qu'ils ne sont pas créés.
   stripe: {
-    indiv: { month: '', year: '' },   // Particulier 29 € / mois ou 290 € / an
-    assoc: { month: '', year: '' },   // Association 249 € / mois ou 2 490 € / an
+    indiv: { month: 'https://buy.stripe.com/test_6oU9AM8Ou4tt60f2ULbAs00', year: 'https://buy.stripe.com/test_cNi6oA3uae43fAP3YPbAs01' },   // Particulier 29 € / mois ou 290 € / an (MODE TEST)
+    assoc: { month: 'https://buy.stripe.com/test_00w3co4ye4ttagveDtbAs02', year: 'https://buy.stripe.com/test_00w3co3ua9NN3S7dzpbAs03' },   // Association 249 € / mois ou 2 490 € / an (MODE TEST)
     // Entreprise (dès 499 €) et Institution (dès 999 €) : sur devis, la taille change le prix.
     portal: ''               // lien du portail client Stripe
   },
@@ -853,8 +853,12 @@ function planCards(mode){
       if(p.from)btn='<button class="btn'+(p.id==='biz'?' primary':'')+'" data-act="quote">'+esc(t('price.cta.quote'))+'</button>';
       else{
         var link=planLink(p.id);
-        if(mode==='billing'&&cloudOn())btn='<button class="btn primary" data-act="checkout" data-plan="'+p.id+'">'+esc(t('price.cta.paid'))+'</button>';
-        else if(link)btn='<a class="btn primary" href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(t('price.cta.paid'))+'</a>';
+        if(link){
+          var href=link;
+          if(cloudOn()&&CL.user){href+=(link.indexOf('?')<0?'?':'&')+'client_reference_id='+encodeURIComponent(CL.user.id)+(CL.user.email?'&prefilled_email='+encodeURIComponent(CL.user.email):'')}
+          btn='<a class="btn primary" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(t('price.cta.paid'))+'</a>';
+        }
+        else if(mode==='billing'&&cloudOn())btn='<button class="btn primary" data-act="checkout" data-plan="'+p.id+'">'+esc(t('price.cta.paid'))+'</button>';
         else btn='<button class="btn primary" data-act="nostripe">'+esc(t('price.cta.paid'))+'</button>';
       }
     }
