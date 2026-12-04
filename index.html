@@ -305,7 +305,7 @@ window.HOS_CONFIG = {
     indiv: { month: 'https://buy.stripe.com/test_6oU9AM8Ou4tt60f2ULbAs00', year: 'https://buy.stripe.com/test_cNi6oA3uae43fAP3YPbAs01' },   // Particulier 29 € / mois ou 290 € / an (MODE TEST)
     assoc: { month: 'https://buy.stripe.com/test_00w3co4ye4ttagveDtbAs02', year: 'https://buy.stripe.com/test_00w3co3ua9NN3S7dzpbAs03' },   // Association 249 € / mois ou 2 490 € / an (MODE TEST)
     // Entreprise (dès 499 €) et Institution (dès 999 €) : sur devis, la taille change le prix.
-    portal: ''               // lien du portail client Stripe
+    portal: 'https://billing.stripe.com/p/login/test_6oU9AM8Ou4tt60f2ULbAs00'   // portail client Stripe (MODE TEST)
   },
   // Mode partagé (comptes + base commune). Supabase > Project Settings > API
   supabaseUrl: 'https://wqmdafuoarduohggypld.supabase.co',
@@ -1063,7 +1063,7 @@ function vBilling(){
   var portal=CFG.stripe&&CFG.stripe.portal;
   return head(t('bill.title'),t('bill.p'))+
   '<div class="panel" style="margin-bottom:18px"><h2>'+esc(t('bill.plan',{p:cur}))+'</h2>'+(cloudOn()&&CL.status?'<p class="hint">'+esc(t('bill.status',{s:CL.status}))+'</p>':'')+(cloudOn()&&(!CL.plan||CL.plan==='free')?'<p class="hint">'+esc(t('bill.usage',{a:activeCount(),n:FREE_LIMIT}))+'</p>':'')+
-  '<p class="hint mt">'+esc(t('bill.manageh'))+'</p><div class="mt">'+(cloudOn()&&CL.plan&&CL.plan!=='free'?'<button class="btn" data-act="portal">'+esc(t('bill.manage'))+'</button>':portal?'<a class="btn" href="'+esc(portal)+'" target="_blank" rel="noopener">'+esc(t('bill.manage'))+'</a>':'<span class="hint">'+esc(t('bill.noportal'))+'</span>')+'</div></div>'+planCards('billing');
+  '<p class="hint mt">'+esc(t('bill.manageh'))+'</p><div class="mt">'+(portal?'<a class="btn" href="'+esc(portal)+'" target="_blank" rel="noopener">'+esc(t('bill.manage'))+'</a>':cloudOn()&&CL.plan&&CL.plan!=='free'?'<button class="btn" data-act="portal">'+esc(t('bill.manage'))+'</button>':'<span class="hint">'+esc(t('bill.noportal'))+'</span>')+'</div></div>'+planCards('billing');
 }
 function vSettings(){
   var demos=S.needs.concat(S.resources,S.projects).filter(function(x){return x.demo}).length;
