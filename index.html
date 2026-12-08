@@ -710,7 +710,9 @@ window.HOS_CONFIG = {
     function start(){
       sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
       sb.auth.onAuthStateChange(function(ev,session){
+        var prevId=CL.user?CL.user.id:null;
         CL.user=session?session.user:null;
+        if(CL.user&&prevId===CL.user.id&&CL.ready&&ev!=='INITIAL_SESSION'){return}
         if(CL.user){CL.ready=true;refresh();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)refresh()},45000)}
         else{clearInterval(timer);CL.ready=true;if(window.HOS_onCloud)window.HOS_onCloud()}
       });
@@ -1181,11 +1183,20 @@ document.addEventListener('submit',function(e){
 window.addEventListener('hashchange',route);
 
 /* ---------- démarrage ---------- */
+var pendingRender=false;
+function formBusy(){
+  var m=$('#appmain');if(!m)return false;
+  var a=document.activeElement;
+  if(a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+  return $$('input[type=text],input[type=email],input[type=number],textarea',m).some(function(x){return String(x.value||'').trim()!==''&&!x.closest('.toolbar')});
+}
 window.HOS_onCloud=function(){
   if(cloudOn()&&CL.data){S=CL.data;S.profile=CL.profile||S.profile||{name:'',city:'',type:'set.t1'}}
   else S=load();
-  renderPublic();if(inApp)renderApp();
+  renderPublic();
+  if(inApp){if(formBusy()){pendingRender=true}else{pendingRender=false;renderApp()}}
 };
+setInterval(function(){if(pendingRender&&inApp&&!formBusy()){pendingRender=false;renderApp()}},4000);
 lang=detectLang();document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'?'rtl':'ltr');
 S=load();
 applyStatic();renderPublic();route();
